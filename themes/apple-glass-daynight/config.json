@@ -1,11 +1,13 @@
 {
   "background_color": "#05070B",
   "cinematic_home": true,
-  "cinematic_scrim": 55,
-  "cinematic_art": 40,
+  "cinematic_scrim": 18,
+  "cinematic_art": 12,
+  "ambient_glow": false,
+  "app_glow": false,
   "dock_band": true,
   "dock_glass": true,
-  "dock_opacity": 60,
+  "dock_opacity": 45,
   "dock_even_padding": true,
   "dock_title": true,
   "columns": 5,
@@ -19,9 +21,9 @@
   "show_library_pill": false,
   "tile_menu": true,
   "show_greeting": true,
-  "sky_intensity": 45,
+  "sky_intensity": 20,
   "wallpaper": true,
-  "wallpaper_dim": 12,
+  "wallpaper_dim": 8,
   "wallpaper_rotation_minutes": 30,
   "wallpaper_moods": {
     "morning": [
