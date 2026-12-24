@@ -80,8 +80,7 @@ def main():
 
     if not theme_only:
         print("==> [2/6] Downloading prebuilt launcher.apk from GitHub Releases...")
-        if not APK_LOCAL.exists() or APK_LOCAL.stat().st_size < 100_000:
-            urllib.request.urlretrieve(APK_URL, APK_LOCAL)
+        urllib.request.urlretrieve(APK_URL, APK_LOCAL)
         print(f"    Ready: {APK_LOCAL.name} ({APK_LOCAL.stat().st_size // 1024} KB)")
 
         print("==> [3/6] Installing Apple-style launcher on TV...")
@@ -90,6 +89,11 @@ def main():
         if "Success" not in inst:
             raise RuntimeError(f"APK install did not report Success: {inst}")
         tv_shell(f"cmd package set-home-activity --user 0 {PKG}/.MainActivity", check=False)
+        svc = f"{PKG}/.HomeKeyService"
+        cur_acc = tv_shell("settings get secure enabled_accessibility_services", check=False).strip()
+        if svc not in cur_acc:
+            new_acc = svc if (not cur_acc or cur_acc == "null") else f"{cur_acc}:{svc}"
+            tv_shell(f"settings put secure enabled_accessibility_services '{new_acc}' && settings put secure accessibility_enabled 1", check=False)
         tv_shell(f"am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n {PKG}/.MainActivity", check=False)
     else:
         print("==> [2-3/6] Skipping launcher install (--theme-only).")
