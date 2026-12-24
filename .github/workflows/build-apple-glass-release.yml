@@ -1,0 +1,48 @@
+name: Build Apple Glass Launcher APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK 34 & Build Tools 34.0.0
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" || true
+          echo "sdk.dir=$ANDROID_HOME" > launcher/local.properties
+
+      - name: Build CleanYourTV Launcher Release APK
+        working-directory: launcher
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --console=plain
+          ls -lh app/build/outputs/apk/release/app-release.apk
+          cp app/build/outputs/apk/release/app-release.apk ../launcher.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cleanyourtv-launcher-apk
+          path: launcher.apk
+
+      - name: Publish GitHub Release (apple-glass-latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create apple-glass-latest launcher.apk \
+            --title "Apple Liquid Glass Launcher (Latest)" \
+            --notes "Prebuilt CleanYourTV Apple-style launcher APK for no-PC a-Shell / mobile setup." \
+            --clobber || gh release upload apple-glass-latest launcher.apk --clobber
