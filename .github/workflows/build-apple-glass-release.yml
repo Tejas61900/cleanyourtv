@@ -42,7 +42,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create apple-glass-latest launcher.apk \
-            --title "Apple Liquid Glass Launcher (Latest)" \
-            --notes "Prebuilt CleanYourTV Apple-style launcher APK for no-PC a-Shell / mobile setup." \
-            --clobber || gh release upload apple-glass-latest launcher.apk --clobber
+          if gh release view apple-glass-latest >/dev/null 2>&1; then
+            gh release upload apple-glass-latest launcher.apk --clobber
+          else
+            gh release create apple-glass-latest launcher.apk \
+              --title "Apple Liquid Glass Launcher (Latest)" \
+              --notes "Prebuilt CleanYourTV Apple-style launcher APK for no-PC a-Shell / mobile setup."
+          fi
