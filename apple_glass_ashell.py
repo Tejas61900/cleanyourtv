@@ -47,9 +47,9 @@ def push_theme_file(local_path, rel_dest):
     put_cmd = (
         f"rm -f {DIR}/{rel_dest} 2>/dev/null; w=; "
         f"{{ o=$(content write --uri {URI}/{rel_dest} < {staged} 2>&1) && "
-        f"case "$o" in *'Unsupported operation'*|*'Error while accessing provider'*) false ;; esac && w=1; }} || "
+        f"case \"$o\" in *'Unsupported operation'*|*'Error while accessing provider'*) false ;; esac && w=1; }} || "
         f"{{ mkdir -p {parent} 2>/dev/null; cp {staged} {DIR}/{rel_dest} 2>/dev/null && w=1; }}; "
-        f"rm -f {staged}; [ -n "$w" ] && echo OK || echo NOT_WRITTEN"
+        f"rm -f {staged}; [ -n \"$w\" ] && echo OK || echo NOT_WRITTEN"
     )
     out = tv_shell(put_cmd)
     if "NOT_WRITTEN" in out:
